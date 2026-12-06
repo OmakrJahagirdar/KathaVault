@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: kathavault
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn web.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DATABASE_URL          # paste your Neon connection string in the Render dashboard
+        sync: false
+      - key: LIBRARY_ADMIN_PASSWORD  # choose a long password in the Render dashboard
+        sync: false

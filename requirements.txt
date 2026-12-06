@@ -1,0 +1,9 @@
+# KathaVault
+# --------------------------------------------------------------
+# Desktop mode (python main.py) uses only the Python standard library
+# (tkinter + sqlite3).
+#
+# Web / Render mode uses FastAPI + PostgreSQL:
+fastapi>=0.115.0
+uvicorn>=0.32.0
+psycopg[binary]>=3.2.0

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KathaVault</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/extra.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">KathaVault</div>
+    <nav class="nav" id="nav">
+      <button data-page="dashboard" class="active"><span>▣</span> Dashboard</button>
+      <button data-page="books"><span>▥</span> Books</button>
+      <button data-page="issue"><span>▤</span> Issue / Return</button>
+      <button data-page="copies"><span>▦</span> Copies &amp; Condition</button>
+      <a class="navlink" href="/history"><span>▧</span> Loan history</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle" type="button">☀ Light mode</button>
+      <div class="version-note" id="versionNote">v2.0.0 · Ctrl+1–4</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <div>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <p class="page-subtitle" id="pageSubtitle">A live overview of your collection and current loans.</p>
+      </div>
+      <div class="date-label" id="dateLabel"></div>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card" data-kind="books">
+          <div class="stat-label">Books</div>
+          <div class="stat-value" id="statBooks">0</div>
+          <div class="stat-hint">titles listed</div>
+        </div>
+        <div class="stat-card" data-kind="copies">
+          <div class="stat-label">Copies</div>
+          <div class="stat-value" id="statCopies">0</div>
+          <div class="stat-hint">copies owned</div>
+        </div>
+        <div class="stat-card" data-kind="issued">
+          <div class="stat-label">Issued</div>
+          <div class="stat-value" id="statIssued">0</div>
+          <div class="stat-hint">on loan now</div>
+        </div>
+        <div class="stat-card" data-kind="available">
+          <div class="stat-label">Available</div>
+          <div class="stat-value" id="statAvailable">0</div>
+          <div class="stat-hint">ready to lend</div>
+        </div>
+        <div class="stat-card" data-kind="overdue">
+          <div class="stat-label">Overdue</div>
+          <div class="stat-value" id="statOverdue">0</div>
+          <div class="stat-hint">past due date</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Overdue books</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Borrower</th><th>Due date</th><th>Late by</th></tr></thead>
+              <tbody id="overdueBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title" id="dueSoonTitle">Due in the next 7 days</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Borrower</th><th>Due date</th><th>Days left</th></tr></thead>
+              <tbody id="dueSoonBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Books -->
+    <section id="page-books" class="page">
+      <form class="card" id="addBookForm">
+        <div class="card-header"><h2 class="card-title">Add a new book</h2></div>
+        <div class="form-grid-4">
+          <div class="field">
+            <label for="bookSerial">Serial no.</label>
+            <input id="bookSerial" required />
+          </div>
+          <div class="field">
+            <label for="bookTitle">Title</label>
+            <input id="bookTitle" required />
+          </div>
+          <div class="field">
+            <label for="bookAuthor">Author</label>
+            <input id="bookAuthor" required />
+          </div>
+          <div class="field">
+            <label for="bookType">Type</label>
+            <select id="bookType"></select>
+          </div>
+          <div class="field">
+            <label for="bookCopies">No. of copies</label>
+            <input id="bookCopies" type="number" min="1" max="500" value="1" required />
+          </div>
+          <div class="field">
+            <label for="bookCondition">Condition</label>
+            <select id="bookCondition"></select>
+          </div>
+          <div></div>
+          <button class="btn btn-accent" type="submit">＋ Add book</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Catalogue</h2>
+          <span class="muted" id="booksCount">0 titles</span>
+        </div>
+        <div class="toolbar">
+          <label for="bookSearch" class="muted">Search</label>
+          <input id="bookSearch" placeholder="Serial, title, author, type..." style="min-width: 240px;" />
+          <button class="btn" type="button" id="clearBookSearch">Clear</button>
+          <label for="bookSort" class="muted">Sort by</label>
+          <select id="bookSort"></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-book-col="serial_no">Serial No</th>
+                <th class="sortable" data-book-col="title">Title</th>
+                <th class="sortable" data-book-col="author">Author</th>
+                <th class="sortable" data-book-col="book_type">Type</th>
+                <th class="sortable center" data-book-col="total_copies">Total Copies</th>
+                <th class="sortable center" data-book-col="issued_copies">Issued</th>
+                <th class="sortable center" data-book-col="available_copies">Available</th>
+              </tr>
+            </thead>
+            <tbody id="booksBody"></tbody>
+          </table>
+        </div>
+        <div class="action-bar">
+          <span class="hint">Amber rows have no copy available to lend.</span>
+          <span class="spacer"></span>
+          <button class="btn btn-danger" type="button" id="deleteBookBtn">Delete selected book</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Issue / Return -->
+    <section id="page-issue" class="page">
+      <form class="card" id="issueForm">
+        <div class="card-header"><h2 class="card-title">Issue a book</h2></div>
+        <div class="form-grid-issue">
+          <div class="field">
+            <label for="issueSerial">Book serial no.</label>
+            <input id="issueSerial" required />
+          </div>
+          <div class="field">
+            <label for="issueBorrower">Issued to</label>
+            <input id="issueBorrower" required />
+          </div>
+          <div class="field">
+            <label for="issueDays">Days</label>
+            <input id="issueDays" type="number" min="1" max="90" value="14" required />
+          </div>
+          <button class="btn btn-accent" type="submit">Issue book</button>
+        </div>
+        <div class="hint" id="issueHint">Enter a serial no. to see availability.</div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar">
+            <h2 class="card-title">Books currently issued</h2>
+            <input id="issueFilter" placeholder="Filter active loans..." />
+          </div>
+          <span class="muted" id="issuesCount">0 on loan</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Issue ID</th>
+                <th>Copy ID</th>
+                <th>Serial No</th>
+                <th>Title</th>
+                <th>Issued To</th>
+                <th>Issue Date</th>
+                <th class="center">Days</th>
+                <th>Due Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="issuesBody"></tbody>
+          </table>
+        </div>
+        <div class="action-bar">
+          <label for="returnCond" class="muted">Condition on return</label>
+          <select id="returnCond"></select>
+          <button class="btn btn-accent" type="button" id="returnBtn">Return selected book</button>
+          <span class="spacer"></span>
+          <span class="hint">Overdue loans are highlighted in red.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Copies & Condition -->
+    <section id="page-copies" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar">
+            <h2 class="card-title">All copies</h2>
+            <input id="copyFilter" placeholder="Filter copies..." />
+          </div>
+          <span class="muted" id="copiesCount">0 copies</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Copy ID</th>
+                <th>Serial No</th>
+                <th>Title</th>
+                <th>Condition</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="copiesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h2 class="card-title">Update condition</h2>
+          <div class="hint" id="selectedCopyLabel">Select a copy in the table to manage it.</div>
+          <div class="toolbar">
+            <select id="updateCopyCond"></select>
+            <button class="btn btn-accent" type="button" id="updateCopyBtn">Update condition</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Add copies of the selected book</h2>
+          <div class="hint">Adds new copies of the book shown in the selected row.</div>
+          <div class="toolbar">
+            <input id="addCopiesCount" type="number" min="1" max="500" value="1" style="width: 90px;" />
+            <select id="addCopiesCond"></select>
+            <button class="btn" type="button" id="addCopiesBtn">Add copies</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar">Ready</div>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

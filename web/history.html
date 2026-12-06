@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Loan history - KathaVault</title><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/extra.css"></head><body class="plain"><div class="wrap"><header class="bar"><h1>Loan history</h1>
+<span><a href="/">&larr; Back to app</a> <a href="/api/export/history.csv">Export CSV</a> <a href="/api/export/books.csv">Export books</a> <button class="btn" id="out">Log out</button></span></header>
+<div class="filters"><input id="q" placeholder="Search borrower, title or serial"><select id="st"><option value="all">All loans</option><option value="active">Out now</option><option value="returned">Returned</option></select></div>
+<div class="card"><table><thead><tr><th>#</th><th>Book</th><th>Borrower</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table><p class="muted" id="empty"></p></div></div>
+<script src="/static/extra.js"></script></body></html>

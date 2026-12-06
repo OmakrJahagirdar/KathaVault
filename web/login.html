@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login - KathaVault</title><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/extra.css"></head><body class="plain"><form class="card box" id="f"><h1>KathaVault</h1><p class="muted">Librarian sign-in</p>
+<input type="password" id="pw" placeholder="Password" autofocus required><button class="btn" type="submit">Sign in</button><div class="err" id="err"></div></form>
+<script src="/static/extra.js"></script><script>
+document.getElementById("f").onsubmit = async e => { e.preventDefault();
+ const r = await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw.value})});
+ if (r.ok) location.href = "/"; else err.textContent = (await r.json()).detail; };
+</script></body></html>
