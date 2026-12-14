@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KathaVault — Dashboard</title>
+  <script>try { if (localStorage.getItem("kathavault:theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (e) { }</script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+
+<body data-page="dashboard">
+  <aside class="sidebar">
+    <div class="brand">KathaVault</div>
+    <nav class="nav" id="nav">
+      <a href="index.html" data-page="dashboard" class="active"><span>▣</span> Dashboard</a>
+      <a href="books.html" data-page="books"><span>▥</span> Books</a>
+      <a href="issue.html" data-page="issue"><span>▤</span> Issue / Return</a>
+      <a href="copies.html" data-page="copies"><span>▦</span> Copies &amp; Condition</a>
+      <a href="history.html" data-page="history"><span>▧</span> Loan history</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle" type="button">☀ Light mode</button>
+      <div class="version-note" id="versionNote">v2.0.0 · Ctrl+1–5</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <div>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <p class="page-subtitle" id="pageSubtitle">A live overview of your collection and current loans.</p>
+      </div>
+      <div class="date-label" id="dateLabel"></div>
+    </header>
+
+    <section id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card" data-kind="books">
+          <div class="stat-label">Books</div>
+          <div class="stat-value" id="statBooks">0</div>
+          <div class="stat-hint">titles listed</div>
+        </div>
+        <div class="stat-card" data-kind="copies">
+          <div class="stat-label">Copies</div>
+          <div class="stat-value" id="statCopies">0</div>
+          <div class="stat-hint">copies owned</div>
+        </div>
+        <div class="stat-card" data-kind="issued">
+          <div class="stat-label">Issued</div>
+          <div class="stat-value" id="statIssued">0</div>
+          <div class="stat-hint">on loan now</div>
+        </div>
+        <div class="stat-card" data-kind="available">
+          <div class="stat-label">Available</div>
+          <div class="stat-value" id="statAvailable">0</div>
+          <div class="stat-hint">ready to lend</div>
+        </div>
+        <div class="stat-card" data-kind="overdue">
+          <div class="stat-label">Overdue</div>
+          <div class="stat-value" id="statOverdue">0</div>
+          <div class="stat-hint">past due date</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Overdue books</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Borrower</th>
+                  <th>Due date</th>
+                  <th>Late by</th>
+                </tr>
+              </thead>
+              <tbody id="overdueBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="dueSoonTitle">Due in the next 7 days</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Borrower</th>
+                  <th>Due date</th>
+                  <th>Days left</th>
+                </tr>
+              </thead>
+              <tbody id="dueSoonBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar">Ready</div>
+  </main>
+
+  <script src="../js/db.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+
+</html>

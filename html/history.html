@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KathaVault — Loan history</title>
+  <script>try{if(localStorage.getItem("kathavault:theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body data-page="history">
+  <aside class="sidebar">
+    <div class="brand">KathaVault</div>
+    <nav class="nav" id="nav">
+      <a href="index.html" data-page="dashboard"><span>▣</span> Dashboard</a>
+      <a href="books.html" data-page="books"><span>▥</span> Books</a>
+      <a href="issue.html" data-page="issue"><span>▤</span> Issue / Return</a>
+      <a href="copies.html" data-page="copies"><span>▦</span> Copies &amp; Condition</a>
+      <a href="history.html" data-page="history" class="active"><span>▧</span> Loan history</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle" type="button">☀ Light mode</button>
+      <div class="version-note" id="versionNote">v2.0.0 · Ctrl+1–5</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <div>
+        <h1 class="page-title" id="pageTitle">Loan history</h1>
+        <p class="page-subtitle" id="pageSubtitle">Every loan ever made, active and returned.</p>
+      </div>
+      <div class="date-label" id="dateLabel"></div>
+    </header>
+
+    <section id="page-history" class="page active">
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar">
+            <h2 class="card-title">All loans</h2>
+            <input id="historyQ" placeholder="Search borrower, title or serial" style="min-width: 240px;" />
+            <select id="historyStatus">
+              <option value="all">All loans</option>
+              <option value="active">Out now</option>
+              <option value="returned">Returned</option>
+            </select>
+          </div>
+          <div class="hist-links">
+            <button class="btn" type="button" id="exportHistory">Export history CSV</button>
+            <button class="btn" type="button" id="exportBooks">Export books CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="hist-table">
+            <thead>
+              <tr><th>#</th><th>Book</th><th>Borrower</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar">Ready</div>
+  </main>
+
+  <script src="../js/db.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

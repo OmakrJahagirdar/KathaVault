@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KathaVault — Books</title>
+  <script>try{if(localStorage.getItem("kathavault:theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body data-page="books">
+  <aside class="sidebar">
+    <div class="brand">KathaVault</div>
+    <nav class="nav" id="nav">
+      <a href="index.html" data-page="dashboard"><span>▣</span> Dashboard</a>
+      <a href="books.html" data-page="books" class="active"><span>▥</span> Books</a>
+      <a href="issue.html" data-page="issue"><span>▤</span> Issue / Return</a>
+      <a href="copies.html" data-page="copies"><span>▦</span> Copies &amp; Condition</a>
+      <a href="history.html" data-page="history"><span>▧</span> Loan history</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle" type="button">☀ Light mode</button>
+      <div class="version-note" id="versionNote">v2.0.0 · Ctrl+1–5</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <div>
+        <h1 class="page-title" id="pageTitle">Books</h1>
+        <p class="page-subtitle" id="pageSubtitle">Add titles, search the catalogue and manage what you own.</p>
+      </div>
+      <div class="date-label" id="dateLabel"></div>
+    </header>
+
+    <section id="page-books" class="page active">
+      <form class="card" id="addBookForm">
+        <div class="card-header"><h2 class="card-title">Add a new book</h2></div>
+        <div class="form-grid-4">
+          <div class="field">
+            <label for="bookSerial">Serial no.</label>
+            <input id="bookSerial" required />
+          </div>
+          <div class="field">
+            <label for="bookTitle">Title</label>
+            <input id="bookTitle" required />
+          </div>
+          <div class="field">
+            <label for="bookAuthor">Author</label>
+            <input id="bookAuthor" required />
+          </div>
+          <div class="field">
+            <label for="bookType">Type</label>
+            <select id="bookType"></select>
+          </div>
+          <div class="field">
+            <label for="bookCopies">No. of copies</label>
+            <input id="bookCopies" type="number" min="1" max="500" value="1" required />
+          </div>
+          <div class="field">
+            <label for="bookCondition">Condition</label>
+            <select id="bookCondition"></select>
+          </div>
+          <div></div>
+          <button class="btn btn-accent" type="submit">＋ Add book</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Catalogue</h2>
+          <span class="muted" id="booksCount">0 titles</span>
+        </div>
+        <div class="toolbar">
+          <label for="bookSearch" class="muted">Search</label>
+          <input id="bookSearch" placeholder="Serial, title, author, type..." style="min-width: 240px;" />
+          <button class="btn" type="button" id="clearBookSearch">Clear</button>
+          <label for="bookSort" class="muted">Sort by</label>
+          <select id="bookSort"></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-book-col="serial_no">Serial No</th>
+                <th class="sortable" data-book-col="title">Title</th>
+                <th class="sortable" data-book-col="author">Author</th>
+                <th class="sortable" data-book-col="book_type">Type</th>
+                <th class="sortable center" data-book-col="total_copies">Total Copies</th>
+                <th class="sortable center" data-book-col="issued_copies">Issued</th>
+                <th class="sortable center" data-book-col="available_copies">Available</th>
+              </tr>
+            </thead>
+            <tbody id="booksBody"></tbody>
+          </table>
+        </div>
+        <div class="action-bar">
+          <span class="hint">Amber rows have no copy available to lend.</span>
+          <span class="spacer"></span>
+          <button class="btn btn-danger" type="button" id="deleteBookBtn">Delete selected book</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar">Ready</div>
+  </main>
+
+  <script src="../js/db.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

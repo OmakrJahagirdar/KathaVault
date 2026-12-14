@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KathaVault — Copies &amp; Condition</title>
+  <script>try{if(localStorage.getItem("kathavault:theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body data-page="copies">
+  <aside class="sidebar">
+    <div class="brand">KathaVault</div>
+    <nav class="nav" id="nav">
+      <a href="index.html" data-page="dashboard"><span>▣</span> Dashboard</a>
+      <a href="books.html" data-page="books"><span>▥</span> Books</a>
+      <a href="issue.html" data-page="issue"><span>▤</span> Issue / Return</a>
+      <a href="copies.html" data-page="copies" class="active"><span>▦</span> Copies &amp; Condition</a>
+      <a href="history.html" data-page="history"><span>▧</span> Loan history</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle" type="button">☀ Light mode</button>
+      <div class="version-note" id="versionNote">v2.0.0 · Ctrl+1–5</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <div>
+        <h1 class="page-title" id="pageTitle">Copies &amp; Condition</h1>
+        <p class="page-subtitle" id="pageSubtitle">Track every physical copy and keep its condition up to date.</p>
+      </div>
+      <div class="date-label" id="dateLabel"></div>
+    </header>
+
+    <section id="page-copies" class="page active">
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar">
+            <h2 class="card-title">All copies</h2>
+            <input id="copyFilter" placeholder="Filter copies..." />
+          </div>
+          <span class="muted" id="copiesCount">0 copies</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Copy ID</th>
+                <th>Serial No</th>
+                <th>Title</th>
+                <th>Condition</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="copiesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h2 class="card-title">Update condition</h2>
+          <div class="hint" id="selectedCopyLabel">Select a copy in the table to manage it.</div>
+          <div class="toolbar">
+            <select id="updateCopyCond"></select>
+            <button class="btn btn-accent" type="button" id="updateCopyBtn">Update condition</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Add copies of the selected book</h2>
+          <div class="hint">Adds new copies of the book shown in the selected row.</div>
+          <div class="toolbar">
+            <input id="addCopiesCount" type="number" min="1" max="500" value="1" style="width: 90px;" />
+            <select id="addCopiesCond"></select>
+            <button class="btn" type="button" id="addCopiesBtn">Add copies</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar">Ready</div>
+  </main>
+
+  <script src="../js/db.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 __pycache__/
 *.pyc
-library.db
-library.db-journal
-library.log
+*.db
+*.db-journal
 .pytest_cache/
+.vscode/
 .env
 .env.*

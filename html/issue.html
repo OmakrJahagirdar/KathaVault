@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KathaVault — Issue / Return</title>
+  <script>try{if(localStorage.getItem("kathavault:theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body data-page="issue">
+  <aside class="sidebar">
+    <div class="brand">KathaVault</div>
+    <nav class="nav" id="nav">
+      <a href="index.html" data-page="dashboard"><span>▣</span> Dashboard</a>
+      <a href="books.html" data-page="books"><span>▥</span> Books</a>
+      <a href="issue.html" data-page="issue" class="active"><span>▤</span> Issue / Return</a>
+      <a href="copies.html" data-page="copies"><span>▦</span> Copies &amp; Condition</a>
+      <a href="history.html" data-page="history"><span>▧</span> Loan history</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle" type="button">☀ Light mode</button>
+      <div class="version-note" id="versionNote">v2.0.0 · Ctrl+1–5</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <div>
+        <h1 class="page-title" id="pageTitle">Issue / Return</h1>
+        <p class="page-subtitle" id="pageSubtitle">Lend a book to a borrower and take it back when it returns.</p>
+      </div>
+      <div class="date-label" id="dateLabel"></div>
+    </header>
+
+    <section id="page-issue" class="page active">
+      <form class="card" id="issueForm">
+        <div class="card-header"><h2 class="card-title">Issue a book</h2></div>
+        <div class="form-grid-issue">
+          <div class="field">
+            <label for="issueSerial">Book serial no.</label>
+            <input id="issueSerial" required />
+          </div>
+          <div class="field">
+            <label for="issueBorrower">Issued to</label>
+            <input id="issueBorrower" required />
+          </div>
+          <div class="field">
+            <label for="issueDays">Days</label>
+            <input id="issueDays" type="number" min="1" max="90" value="14" required />
+          </div>
+          <button class="btn btn-accent" type="submit">Issue book</button>
+        </div>
+        <div class="hint" id="issueHint">Enter a serial no. to see availability.</div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="toolbar">
+            <h2 class="card-title">Books currently issued</h2>
+            <input id="issueFilter" placeholder="Filter active loans..." />
+          </div>
+          <span class="muted" id="issuesCount">0 on loan</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Issue ID</th>
+                <th>Copy ID</th>
+                <th>Serial No</th>
+                <th>Title</th>
+                <th>Issued To</th>
+                <th>Issue Date</th>
+                <th class="center">Days</th>
+                <th>Due Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="issuesBody"></tbody>
+          </table>
+        </div>
+        <div class="action-bar">
+          <label for="returnCond" class="muted">Condition on return</label>
+          <select id="returnCond"></select>
+          <button class="btn btn-accent" type="button" id="returnBtn">Return selected book</button>
+          <span class="spacer"></span>
+          <span class="hint">Overdue loans are highlighted in red.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar">Ready</div>
+  </main>
+
+  <script src="../js/db.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>
