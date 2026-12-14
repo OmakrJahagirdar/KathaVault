@@ -1,10 +1,24 @@
 """Application configuration and domain constants for KathaVault."""
 
+import os
 from pathlib import Path
 
 PYTHON_DIR = Path(__file__).resolve().parent
 BASE_DIR = PYTHON_DIR.parent
-DB_PATH = BASE_DIR / "kathavault.db"
+
+# On Vercel without a PostgreSQL DATABASE_URL, fall back to ephemeral /tmp so
+# the filesystem isn't read-only; locally use kathavault.db in the project root.
+_DEFAULT_SQLITE_DIR = Path("/tmp") if os.environ.get("VERCEL") else BASE_DIR
+DB_PATH = _DEFAULT_SQLITE_DIR / "kathavault.db"
+
+
+def get_database_url() -> str:
+    """Return a PostgreSQL connection URL if configured via environment."""
+    return (
+        os.environ.get("DATABASE_URL")
+        or os.environ.get("POSTGRES_URL")
+        or ""
+    ).strip()
 
 APP_NAME = "KathaVault"
 APP_VERSION = "2.0.0"

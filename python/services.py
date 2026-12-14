@@ -100,9 +100,9 @@ def delete_book(serial_no) -> dict:
             raise NotFoundError(f"No book with serial no. '{serial_no}'.")
 
         issued_count = conn.execute(
-            "SELECT COUNT(*) FROM copies WHERE serial_no = ? AND issued = 1",
+            "SELECT COUNT(*) AS cnt FROM copies WHERE serial_no = ? AND issued = 1",
             (serial_no,),
-        ).fetchone()[0]
+        ).fetchone()["cnt"]
         if issued_count > 0:
             raise BusinessRuleError(
                 f"Cannot delete '{serial_no}' while {issued_count} copy/copies are currently issued."
@@ -128,13 +128,13 @@ def search_books(text: str = "", sort_by: str = config.DEFAULT_SORT) -> list[dic
                    OR LOWER(b.title) LIKE ?
                    OR LOWER(b.author) LIKE ?
                    OR LOWER(b.book_type) LIKE ?
-                GROUP BY b.serial_no
+                GROUP BY b.serial_no, b.title, b.author, b.book_type
                 """,
                 (like, like, like, like),
             ).fetchall()
         else:
             rows = conn.execute(
-                _BOOK_SUMMARY_SQL + " GROUP BY b.serial_no"
+                _BOOK_SUMMARY_SQL + " GROUP BY b.serial_no, b.title, b.author, b.book_type"
             ).fetchall()
 
     items = [_row_to_book_summary(r) for r in rows]
@@ -158,7 +158,7 @@ def get_availability(serial_no: str | None) -> dict | None:
         return None
     with get_connection() as conn:
         row = conn.execute(
-            _BOOK_SUMMARY_SQL + " WHERE b.serial_no = ? GROUP BY b.serial_no",
+            _BOOK_SUMMARY_SQL + " WHERE b.serial_no = ? GROUP BY b.serial_no, b.title, b.author, b.book_type",
             (serial,),
         ).fetchone()
     return _row_to_book_summary(row) if row else None
@@ -254,17 +254,18 @@ def issue_book(serial_no, borrower, days) -> dict:
         issue_date = helpers.today()
         due_date = helpers.add_days(issue_date, days)
 
-        cur = conn.execute(
+        issue_id = conn.insert_returning_id(
             """
             INSERT INTO issues (copy_id, borrower, issue_date, days, due_date, return_date)
             VALUES (?, ?, ?, ?, ?, NULL)
             """,
             (copy_id, borrower, issue_date, days, due_date),
+            "issue_id",
         )
         conn.execute("UPDATE copies SET issued = 1 WHERE copy_id = ?", (copy_id,))
 
     return {
-        "issue_id": int(cur.lastrowid),
+        "issue_id": issue_id,
         "copy_id": copy_id,
         "serial_no": serial_no,
         "borrower": borrower,
@@ -347,18 +348,18 @@ def list_history(text: str = "", status: str = "all") -> list[dict]:
 def get_stats() -> dict:
     now = helpers.today()
     with get_connection() as conn:
-        total_books = conn.execute("SELECT COUNT(*) FROM books").fetchone()[0]
-        total_copies = conn.execute("SELECT COUNT(*) FROM copies").fetchone()[0]
+        total_books = conn.execute("SELECT COUNT(*) AS cnt FROM books").fetchone()["cnt"]
+        total_copies = conn.execute("SELECT COUNT(*) AS cnt FROM copies").fetchone()["cnt"]
         issued_copies = conn.execute(
-            "SELECT COUNT(*) FROM copies WHERE issued = 1"
-        ).fetchone()[0]
+            "SELECT COUNT(*) AS cnt FROM copies WHERE issued = 1"
+        ).fetchone()["cnt"]
         available_copies = conn.execute(
-            "SELECT COUNT(*) FROM copies WHERE issued = 0 AND condition IN ('Good', 'Fair')"
-        ).fetchone()[0]
+            "SELECT COUNT(*) AS cnt FROM copies WHERE issued = 0 AND condition IN ('Good', 'Fair')"
+        ).fetchone()["cnt"]
         overdue_issues = conn.execute(
-            "SELECT COUNT(*) FROM issues WHERE return_date IS NULL AND due_date < ?",
+            "SELECT COUNT(*) AS cnt FROM issues WHERE return_date IS NULL AND due_date < ?",
             (now,),
-        ).fetchone()[0]
+        ).fetchone()["cnt"]
 
     return {
         "total_books": int(total_books),

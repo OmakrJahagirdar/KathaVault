@@ -1,7 +1,7 @@
-"""HTTP server connecting the KathaVault HTML/JS frontend to Python + SQLite."""
+"""HTTP server and shared REST API handler for KathaVault (local & Vercel)."""
 
 import argparse
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import sys
@@ -37,11 +37,8 @@ _PAGE_REDIRECTS = {
 }
 
 
-class KathaVaultHandler(SimpleHTTPRequestHandler):
-    """Serves allowed frontend assets and the JSON/CSV REST API."""
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(config.BASE_DIR), **kwargs)
+class KathaVaultAPIMixin:
+    """Shared JSON/CSV REST API routing for local and Vercel handlers."""
 
     def end_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -53,7 +50,6 @@ class KathaVaultHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def log_message(self, format, *args):  # noqa: A002
-        # Keep console output concise.
         print(f"[{self.address_string()}] {format % args}")
 
     def _send_json(self, payload, status: int = 200) -> None:
@@ -104,66 +100,52 @@ class KathaVaultHandler(SimpleHTTPRequestHandler):
         self.send_response(204)
         self.end_headers()
 
-    def do_GET(self):  # noqa: N802
+    def handle_api_get(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query, keep_blank_values=True)
         param = lambda key, default="": qs.get(key, [default])[0]
 
-        if path.startswith("/api/"):
-            def route():
-                if path == "/api/health":
-                    self._send_json({"ok": True})
-                elif path == "/api/stats":
-                    self._send_json(services.get_stats())
-                elif path == "/api/books":
-                    self._send_json(
-                        services.search_books(
-                            param("q", ""), param("sort", config.DEFAULT_SORT)
-                        )
+        def route():
+            if path == "/api/health":
+                backend = "postgres" if config.get_database_url() else "sqlite"
+                self._send_json({"ok": True, "database": backend})
+            elif path == "/api/stats":
+                self._send_json(services.get_stats())
+            elif path == "/api/books":
+                self._send_json(
+                    services.search_books(
+                        param("q", ""), param("sort", config.DEFAULT_SORT)
                     )
-                elif path == "/api/books/availability":
-                    self._send_json(
-                        {"availability": services.get_availability(param("serial_no", ""))}
-                    )
-                elif path == "/api/copies":
-                    self._send_json(services.list_copies())
-                elif path == "/api/issues":
-                    self._send_json(services.list_active_issues())
-                elif path == "/api/issues/overdue":
-                    self._send_json(services.list_overdue())
-                elif path == "/api/issues/due-soon":
-                    days_raw = param("days", "")
-                    within = int(days_raw) if days_raw.isdigit() else config.DUE_SOON_DAYS
-                    self._send_json(services.list_due_soon(within))
-                elif path == "/api/issues/history":
-                    self._send_json(
-                        services.list_history(param("q", ""), param("status", "all"))
-                    )
-                elif path == "/api/theme":
-                    self._send_json({"theme": services.get_theme()})
-                elif path == "/api/export/books.csv":
-                    self._send_csv(services.books_csv(), "books.csv")
-                elif path == "/api/export/history.csv":
-                    self._send_csv(services.history_csv(), "history.csv")
-                else:
-                    self._send_json({"error": "Endpoint not found."}, status=404)
+                )
+            elif path == "/api/books/availability":
+                self._send_json(
+                    {"availability": services.get_availability(param("serial_no", ""))}
+                )
+            elif path == "/api/copies":
+                self._send_json(services.list_copies())
+            elif path == "/api/issues":
+                self._send_json(services.list_active_issues())
+            elif path == "/api/issues/overdue":
+                self._send_json(services.list_overdue())
+            elif path == "/api/issues/due-soon":
+                days_raw = param("days", "")
+                within = int(days_raw) if days_raw.isdigit() else config.DUE_SOON_DAYS
+                self._send_json(services.list_due_soon(within))
+            elif path == "/api/issues/history":
+                self._send_json(
+                    services.list_history(param("q", ""), param("status", "all"))
+                )
+            elif path == "/api/theme":
+                self._send_json({"theme": services.get_theme()})
+            elif path == "/api/export/books.csv":
+                self._send_csv(services.books_csv(), "books.csv")
+            elif path == "/api/export/history.csv":
+                self._send_csv(services.history_csv(), "history.csv")
+            else:
+                self._send_json({"error": "Endpoint not found."}, status=404)
 
-            self._handle_api(route)
-            return
-
-        if path in _PAGE_REDIRECTS:
-            self.send_response(302)
-            self.send_header("Location", _PAGE_REDIRECTS[path])
-            self.end_headers()
-            return
-
-        if path in _ALLOWED_STATIC:
-            self.path = path
-            super().do_GET()
-            return
-
-        self.send_error(404, "Not found")
+        self._handle_api(route)
 
     def do_POST(self):  # noqa: N802
         path = urlparse(self.path).path
@@ -245,12 +227,45 @@ class KathaVaultHandler(SimpleHTTPRequestHandler):
         self._handle_api(route)
 
 
+class VercelHandler(KathaVaultAPIMixin, BaseHTTPRequestHandler):
+    """Vercel serverless Python handler for /api/* routes."""
+
+    def do_GET(self):  # noqa: N802
+        self.handle_api_get()
+
+
+class KathaVaultHandler(KathaVaultAPIMixin, SimpleHTTPRequestHandler):
+    """Local development handler serving allowed static files and /api/*."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(config.BASE_DIR), **kwargs)
+
+    def do_GET(self):  # noqa: N802
+        path = urlparse(self.path).path
+        if path.startswith("/api/"):
+            self.handle_api_get()
+            return
+
+        if path in _PAGE_REDIRECTS:
+            self.send_response(302)
+            self.send_header("Location", _PAGE_REDIRECTS[path])
+            self.end_headers()
+            return
+
+        if path in _ALLOWED_STATIC:
+            self.path = path
+            super().do_GET()
+            return
+
+        self.send_error(404, "Not found")
+
+
 def create_server(
     host: str = config.HOST,
     port: int = config.PORT,
     db_path: Path | str = config.DB_PATH,
 ) -> ThreadingHTTPServer:
-    """Initialize SQLite and create a configured ThreadingHTTPServer."""
+    """Initialize database and create a configured local ThreadingHTTPServer."""
     config.DB_PATH = Path(db_path)
     database.init_db(config.DB_PATH)
     return ThreadingHTTPServer((host, port), KathaVaultHandler)
@@ -263,8 +278,9 @@ def main():
     args = parser.parse_args()
 
     httpd = create_server(args.host, args.port)
+    backend = "PostgreSQL (DATABASE_URL)" if config.get_database_url() else f"SQLite ({config.DB_PATH})"
     print(f"KathaVault server running at http://{args.host}:{args.port}/")
-    print(f"Using SQLite database: {config.DB_PATH}")
+    print(f"Using database: {backend}")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

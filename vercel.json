@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/html/index.html" },
+    { "source": "/index.html", "destination": "/html/index.html" },
+    { "source": "/books.html", "destination": "/html/books.html" },
+    { "source": "/issue.html", "destination": "/html/issue.html" },
+    { "source": "/copies.html", "destination": "/html/copies.html" },
+    { "source": "/history.html", "destination": "/html/history.html" },
+    { "source": "/api/(.*)", "destination": "/api/index.py" }
+  ]
+}
